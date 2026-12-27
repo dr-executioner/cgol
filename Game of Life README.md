@@ -1,3 +1,5 @@
+![Demo GIF](./assets/cgol.gif)
+
 # Conway’s Game of Life in Go
 
 A small Game of Life simulation written in Go, drawn in a window with Ebitengine. I built it while learning Go.
