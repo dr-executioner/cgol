@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cgol/constants"
 	"fmt"
 	"image/color"
 	"log"
@@ -11,12 +12,14 @@ import (
 
 type Game struct {
 	grid    [][]bool
+	prev [][]bool
 	counter int
 }
 
 func (g *Game) Update() error {
 	g.counter++
 	if g.counter == 45 {
+		g.prev = g.grid
 		g.grid = nextGenGrid(g.grid)
 		g.counter = 0
 	}
@@ -24,12 +27,10 @@ func (g *Game) Update() error {
 }
 
 func (g *Game) Draw(screen *ebiten.Image) {
-	offsetX, offsetY := 10, 10
-	rectWidth, rectHeight := 300, 300
-	cellSize := 10
-	gridColor := color.RGBA{100, 100, 100, 255}
-	cellColor := color.RGBA{0, 120, 0, 255}
-	vector.StrokeRect(screen, float32(offsetX), float32(offsetY), float32(rectWidth), float32(rectHeight), 1, gridColor, false)
+	cellSize, gap := 20, 2
+	offsetX, offsetY := 20, 20
+
+	screen.Fill(constants.Background)
 
 	// cols, rows := rectWidth/cellSize, rectHeight/cellSize
 	// for i := range cols {
@@ -50,16 +51,39 @@ func (g *Game) Draw(screen *ebiten.Image) {
 	// }
 
 	for i, row := range g.grid {
-		for j, col := range row {
-			if col {
-				vector.FillRect(screen, float32(offsetX)+float32(j*cellSize), float32(offsetY)+float32(i*cellSize), float32(cellSize)-1, float32(cellSize)-1, cellColor, false)
+		for j, alive := range row {
+
+			was := g.prev[i][j]
+			clr := constants.Dead
+
+			if alive && was {
+				clr = constants.Green
+			}else if alive {
+				clr = constants.Yellow
+			}else if was {
+				clr = constants.Red
 			}
+
+			x := float32(offsetX + j*cellSize)
+			y := float32(offsetY + i*cellSize)
+			drawCell(screen, x, y, float32(cellSize-gap), 2, clr)
 		}
 	}
 }
 
 func (g *Game) Layout(outsideWidth, outsideHeight int) (screenWidth, screenHeight int) {
-	return 320, 320
+	return 640, 640
+}
+
+func drawCell(screen *ebiten.Image, x, y, size, r float32, clr color.Color) {
+	
+	vector.FillRect(screen, x, y+r, size, size-2*r, clr, true)
+	vector.FillRect(screen, x+r, y, size-2*r, size, clr, true)
+
+	vector.FillCircle(screen, x+r, y+r, r, clr, true)          
+	vector.FillCircle(screen, x+size-r, y+r, r, clr, true)      
+	vector.FillCircle(screen, x+r, y+size-r, r, clr, true)      
+	vector.FillCircle(screen, x+size-r, y+size-r, r, clr, true)
 }
 
 func makeGrid[T any](n int, fill T) [][]T {
@@ -131,15 +155,16 @@ func main() {
 
 	n := 30
 	grid := makeGrid(n, false)
+	prev:= makeGrid(n, false)
 	for i, row := range grid {
 		for j := range row {
 			grid[i][j] = rand.Float64() < 0.2
 		}
 	}
 
-	gameGrid := Game{grid: grid}
+	gameGrid := Game{grid: grid, prev: prev}
 
-	ebiten.SetWindowSize(640, 720)
+	ebiten.SetWindowSize(640, 640)
 	ebiten.SetWindowTitle("Conway's Game Of Life")
 	if err := ebiten.RunGame(&gameGrid); err != nil {
 		log.Fatal(err)
