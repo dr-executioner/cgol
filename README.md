@@ -1,13 +1,13 @@
-![Demo GIF](./assets/cgol.gif)
+﻿![Demo GIF](./assets/cgol.gif)
 
-# Conway’s Game of Life in Go
+# Conwayâ€™s Game of Life in Go
 
 A small Game of Life simulation written in Go, drawn in a window with Ebitengine. I built it while learning Go.
 
 ## What it does
 
 - Starts with a random scatter of live cells on a 30 by 30 grid.
-- Updates the grid about every 45 frames using Conway’s rules.
+- Updates the grid about every 45 frames using Conwayâ€™s rules.
 - Draws live cells in green on a dark grid.
 
 ## The rules
@@ -16,7 +16,7 @@ A small Game of Life simulation written in Go, drawn in a window with Ebitengine
 2. A dead cell with exactly 3 live neighbours becomes alive.
 3. Every other cell is dead in the next generation.
 
-The edges don’t wrap. Anything past the border counts as dead.
+The edges donâ€™t wrap. Anything past the border counts as dead.
 
 ## Run it
 
@@ -24,14 +24,14 @@ You need Go installed. Then, from the project folder:
 
 ```
 go mod tidy
-go run .
+go run ./cmd/cgol
 ```
 
-## What’s inside
+## Whatâ€™s inside
 
 - makeGrid builds the 2D slice of bools.
 - countAliveNeighbours counts the 8 surrounding cells.
-- nextGenGrid reads the old grid and writes a new one.
+- nextGeneration reads the old grid and writes a new one.
 - Game has Update, Draw and Layout, as Ebitengine needs.
 
 ## Ideas for later
@@ -43,3 +43,4 @@ go run .
 
 - Go
 - [Ebitengine](https://ebitengine.org)
+
